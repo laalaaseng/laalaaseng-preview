@@ -163,19 +163,6 @@ button { cursor: pointer; }
 .intro, .preview-loading::before { position: fixed; inset: 0; pointer-events: none; }
 .intro { z-index: 100; }
 .preview-loading::before { content: ''; z-index: 99; background: var(--orange); }
-.skip-intro {
-  position: fixed;
-  right: max(12px, env(safe-area-inset-right));
-  bottom: max(12px, env(safe-area-inset-bottom));
-  z-index: 101;
-  border: 1px solid #fff6;
-  border-radius: 100px;
-  padding: 7px 12px;
-  color: #fff;
-  background: #000a;
-  font-size: 13px;
-}
-
 .landing-footer form { width: min(100%, 412px); display: grid; gap: 12px; margin: 20px auto 0; }
 @media (max-width: 767px) {
   .hero { --u: calc(100cqw / 390); aspect-ratio: auto; background: #e9e7e2; }

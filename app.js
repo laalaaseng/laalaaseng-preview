@@ -128,7 +128,6 @@ document.addEventListener('submit', event => {
 
 const stage = document.querySelector('#intro');
 const hero = document.querySelector('[data-hero]');
-const skipButton = document.querySelector('[data-skip-intro]');
 const reveal = () => document.documentElement.classList.remove('preview-loading');
 let playing = false;
 let playback;
@@ -182,12 +181,11 @@ async function startIntro(requested = false) {
   playback = new AbortController();
   try {
     const animation = openingFor(mobileLayout.matches ? 'mobile' : 'desktop');
-    const complete = playIntro(stage, animation, { hero, skipButton, requested, signal: playback.signal });
+    const complete = playIntro(stage, animation, { hero, requested, signal: playback.signal });
     reveal();
     await complete;
   } catch (error) {
     stage.hidden = true;
-    skipButton.hidden = true;
     console.error('Unable to play the opening animation.', error);
   } finally {
     reveal();
