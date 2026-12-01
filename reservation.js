@@ -11,15 +11,9 @@ document.querySelector('.reserve-button').addEventListener('click', () => {
 
 // ImpactShake reference: https://remocn.dev/docs/camera/impact-shake.md
 const prices = document.querySelector('.reserve-prices');
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const fullPreview = new URLSearchParams(location.search).get('motion') === 'full';
 const impactTime = 7 * 1000 / 30;
 
 function playPriceImpact() {
-  if (reducedMotion.matches && !fullPreview) {
-    prices.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 700, easing: 'ease-out' });
-    return;
-  }
   prices.animate([
     { opacity: 0, transform: 'translateY(-34px) scaleY(1.04)', easing: 'cubic-bezier(.68,.05,.95,.6)', offset: 0 },
     { opacity: 1, transform: 'translateY(0) scale(1.018,.94)', transformOrigin: 'center bottom', offset: .35 },
@@ -53,40 +47,18 @@ function playPriceImpact() {
 }
 
 let automaticPlayback;
-const visibility = new IntersectionObserver(([entry]) => {
+let played = false;
+
+function schedulePriceImpact() {
   clearTimeout(automaticPlayback);
-  if (!entry.isIntersecting || entry.intersectionRatio < .5 || document.hidden) return;
+  if (played || document.hidden) return;
   automaticPlayback = setTimeout(() => {
     if (document.hidden) return;
-    visibility.disconnect();
-    document.removeEventListener('visibilitychange', refreshObservation);
-    playPriceImpact();
-  }, 750);
-}, { threshold: .5 });
-
-function refreshObservation() {
-  clearTimeout(automaticPlayback);
-  visibility.unobserve(prices);
-  if (!document.hidden) visibility.observe(prices);
-}
-if (fullPreview) {
-  let played = false;
-  function schedulePreview() {
-    clearTimeout(automaticPlayback);
-    if (played || document.hidden) return;
     prices.scrollIntoView({ block: 'center', behavior: 'instant' });
-    automaticPlayback = setTimeout(() => {
-      if (document.hidden) return;
-      prices.scrollIntoView({ block: 'center', behavior: 'instant' });
-      played = true;
-      playPriceImpact();
-    }, 1600);
-  }
-
-  // Restart the preview on a fresh document load.
-  window.addEventListener('pageshow', schedulePreview);
-  document.addEventListener('visibilitychange', schedulePreview);
-} else {
-  document.addEventListener('visibilitychange', refreshObservation);
-  refreshObservation();
+    played = true;
+    playPriceImpact();
+  }, 1600);
 }
+
+window.addEventListener('pageshow', schedulePriceImpact);
+document.addEventListener('visibilitychange', schedulePriceImpact);
