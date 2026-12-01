@@ -61,7 +61,7 @@ const visibility = new IntersectionObserver(([entry]) => {
     visibility.disconnect();
     document.removeEventListener('visibilitychange', refreshObservation);
     playPriceImpact();
-  }, fullPreview ? 1600 : 750);
+  }, 750);
 }, { threshold: .5 });
 
 function refreshObservation() {
@@ -69,5 +69,23 @@ function refreshObservation() {
   visibility.unobserve(prices);
   if (!document.hidden) visibility.observe(prices);
 }
-document.addEventListener('visibilitychange', refreshObservation);
-refreshObservation();
+if (fullPreview) {
+  let played = false;
+  function schedulePreview() {
+    clearTimeout(automaticPlayback);
+    if (played || document.hidden) return;
+    prices.scrollIntoView({ block: 'center', behavior: 'instant' });
+    automaticPlayback = setTimeout(() => {
+      if (document.hidden) return;
+      played = true;
+      playPriceImpact();
+    }, 1600);
+  }
+
+  // pageshow follows scroll restoration on a reload or history navigation.
+  window.addEventListener('pageshow', schedulePreview);
+  document.addEventListener('visibilitychange', schedulePreview);
+} else {
+  document.addEventListener('visibilitychange', refreshObservation);
+  refreshObservation();
+}
