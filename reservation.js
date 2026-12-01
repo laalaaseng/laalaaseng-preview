@@ -12,10 +12,11 @@ document.querySelector('.reserve-button').addEventListener('click', () => {
 // ImpactShake reference: https://remocn.dev/docs/camera/impact-shake.md
 const prices = document.querySelector('.reserve-prices');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const fullPreview = new URLSearchParams(location.search).get('motion') === 'full';
 const impactTime = 7 * 1000 / 30;
 
 function playPriceImpact() {
-  if (reducedMotion.matches) {
+  if (reducedMotion.matches && !fullPreview) {
     prices.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 700, easing: 'ease-out' });
     return;
   }
@@ -54,14 +55,14 @@ function playPriceImpact() {
 let automaticPlayback;
 const visibility = new IntersectionObserver(([entry]) => {
   clearTimeout(automaticPlayback);
-  if (!entry.isIntersecting || entry.intersectionRatio < .75 || document.hidden) return;
+  if (!entry.isIntersecting || entry.intersectionRatio < .5 || document.hidden) return;
   automaticPlayback = setTimeout(() => {
     if (document.hidden) return;
     visibility.disconnect();
     document.removeEventListener('visibilitychange', refreshObservation);
     playPriceImpact();
-  }, 750);
-}, { threshold: .75 });
+  }, fullPreview ? 1600 : 750);
+}, { threshold: .5 });
 
 function refreshObservation() {
   clearTimeout(automaticPlayback);
