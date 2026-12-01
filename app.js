@@ -131,6 +131,65 @@ const hero = document.querySelector('[data-hero]');
 const reveal = () => document.documentElement.classList.remove('preview-loading');
 let playing = false;
 let playback;
+let smoothScrollPreview = new URLSearchParams(location.search).get('scroll') === 'smooth';
+const desktopScroll = matchMedia('(min-width: 768px) and (any-pointer: fine)');
+const reducedScroll = matchMedia('(prefers-reduced-motion: reduce)');
+let lenis;
+let lenisModule;
+
+function releaseSmoothScroll() {
+  lenis?.destroy();
+  lenis = undefined;
+}
+
+function canSmoothScroll() {
+  return desktopScroll.matches && (smoothScrollPreview || !reducedScroll.matches);
+}
+
+async function syncSmoothScroll() {
+  if (playing || !canSmoothScroll()) {
+    releaseSmoothScroll();
+    return;
+  }
+  lenisModule ??= import('./vendor/lenis-1.3.29/lenis.mjs').catch(() => null);
+  const library = await lenisModule;
+  if (!library || playing || !canSmoothScroll() || lenis) return;
+  lenis = new library.default({
+    autoRaf: true,
+    lerp: 0.12,
+    wheelMultiplier: 1,
+    syncTouch: false,
+    respectReducedMotion: !smoothScrollPreview,
+    allowNestedScroll: true,
+    stopInertiaOnNavigate: true,
+  });
+}
+
+function cancelScrollInertia() {
+  if (!lenis) return;
+  lenis.stop();
+  lenis.start();
+}
+
+desktopScroll.addEventListener('change', syncSmoothScroll);
+reducedScroll.addEventListener('change', syncSmoothScroll);
+hero.querySelector('[data-hero-logo]').addEventListener('click', cancelScrollInertia);
+
+async function playScrollDemo() {
+  if (!desktopScroll.matches) return;
+  if (!smoothScrollPreview) {
+    smoothScrollPreview = true;
+    releaseSmoothScroll();
+  }
+  playback?.abort();
+  // Let the existing intro cleanup release scroll before starting the demo.
+  await new Promise(requestAnimationFrame);
+  await syncSmoothScroll();
+  if (!lenis) return;
+  cancelScrollInertia();
+  const target = window.scrollY < hero.offsetHeight / 2 ? sections : hero;
+  lenis.scrollTo(target, { duration: 1.3, lerp: 0, easing: t => t * t * (3 - 2 * t) });
+}
 
 function openingFor(device) {
   const series = introData[device];
@@ -187,6 +246,7 @@ function openingFor(device) {
 async function startIntro(requested = false) {
   if (playing) return;
   playing = true;
+  releaseSmoothScroll();
   if (requested) window.scrollTo(0, 0);
   playback = new AbortController();
   try {
@@ -201,6 +261,7 @@ async function startIntro(requested = false) {
     reveal();
     playing = false;
     playback = undefined;
+    void syncSmoothScroll();
   }
 }
 
@@ -220,11 +281,13 @@ if (embedded) {
   window.addEventListener('message', event => {
     if (event.origin !== location.origin || event.source !== parent) return;
     if (event.data?.type === 'laalaaseng-replay') void startIntro(true);
+    if (event.data?.type === 'laalaaseng-scroll-demo') void playScrollDemo();
     if (event.data?.type === 'laalaaseng-replay-benefits') {
       const rows = [...sections.querySelectorAll('.benefit-roll-line')].map(line => line.parentElement);
       if (rows.length === 0) return;
       playback?.abort();
       rows.forEach(row => { row.dataset.benefitReplay = ''; });
+      cancelScrollInertia();
       rows[0].scrollIntoView({ block: 'center', behavior: 'instant' });
       requestAnimationFrame(() => {
         rows.forEach((row, index) => {
@@ -256,4 +319,5 @@ if (!embedded && atHomepage && window.scrollY < 20) {
   void startIntro(true);
 } else {
   reveal();
+  void syncSmoothScroll();
 }
