@@ -459,7 +459,6 @@ function buildLayer(node, layout, value) {
 
 function observeBodyReveals(frame, candidates) {
   const preview = new URLSearchParams(location.search).get('reveal') === 'demo';
-  if (!preview && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (preview) frame.dataset.revealPreview = '';
 
   const visibility = new IntersectionObserver((entries, observer) => {

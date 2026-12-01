@@ -1,4 +1,4 @@
-import { mountSections } from './body-data.js?v=body-reveal';
+import { mountSections } from './body-data.js?v=complete';
 import { playIntro } from './intro.js?v=scene-settle';
 import { introData } from './intro-data.js?v=scene-settle';
 import { defaultValues, fields } from './fields.js';
