@@ -457,6 +457,34 @@ function buildLayer(node, layout, value) {
   return layer;
 }
 
+function observeBodyReveals(frame, candidates) {
+  const preview = new URLSearchParams(location.search).get('reveal') === 'demo';
+  if (!preview && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (preview) frame.dataset.revealPreview = '';
+
+  const visibility = new IntersectionObserver((entries, observer) => {
+    const entering = entries.filter(entry => entry.isIntersecting).sort((a, b) =>
+      a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left
+    );
+    const counts = new Map();
+    for (const { target } of entering) {
+      const section = target.closest('section');
+      const index = counts.get(section) ?? 0;
+      counts.set(section, index + 1);
+      target.style.setProperty('--reveal-delay', Math.min(index * 85, 170) + 'ms');
+      target.classList.add('is-revealed');
+      observer.unobserve(target);
+    }
+  }, { rootMargin: '0px 0px -20px 0px', threshold: .02 });
+
+  for (const element of candidates) {
+    if (element.getBoundingClientRect().top < innerHeight) continue;
+    element.classList.add('body-reveal');
+    visibility.observe(element);
+  }
+  return visibility;
+}
+
 export function mountSections(host, isMobile, values = {}, preview = false) {
   const device = isMobile ? 'mobile' : 'desktop';
   const originalLayout = layouts[isMobile ? 1 : 0];
@@ -498,6 +526,7 @@ export function mountSections(host, isMobile, values = {}, preview = false) {
   });
 
   const elements = [];
+  const revealCandidates = [];
   layout.nodes.forEach((node, index) => {
     const parent = node.p < 0 ? stage : elements[node.p];
     if (!parent || (layout.nodes[node.p] === footerRoot && !node.asset)) return;
@@ -508,11 +537,18 @@ export function mountSections(host, isMobile, values = {}, preview = false) {
     applyBox(element, node);
     elements[index] = element;
     parent.append(element);
+    if (node.type === 'TEXT' && !rollingBenefitIds.has(node.id)) {
+      revealCandidates.push(element);
+    } else if (node.asset && layout.nodes[node.p] !== footerRoot && element.firstElementChild?.tagName === 'IMG') {
+      element.classList.add('body-reveal-image');
+      revealCandidates.push(element);
+    }
   });
   frame.append(stage);
   host.replaceChildren(frame, buildFooter(layout, device, footer, values));
   const scale = width => { stage.style.transform = 'scale(' + width / layout.width + ')'; };
   scale(host.clientWidth);
+  const revealObserver = observeBodyReveals(frame, revealCandidates);
   const observer = new ResizeObserver(([entry]) => scale(entry.contentRect.width));
   observer.observe(host);
   const benefits = preview ? elements.filter(element => rollingBenefitIds.has(element.dataset.nodeId)) : [];
@@ -528,5 +564,6 @@ export function mountSections(host, isMobile, values = {}, preview = false) {
   observers.set(host, { disconnect() {
     observer.disconnect();
     previewObserver?.disconnect();
+    revealObserver?.disconnect();
   } });
 }

@@ -249,3 +249,43 @@ input[type="email"]:focus { outline: 2px solid rgba(255, 255, 255, 0.5); outline
   .landing-footer p { font-size: 14px; }
   .landing-footer form { --u: calc(100cqw / 390); }
 }
+
+
+.body-reveal {
+  --reveal-lift: 12px;
+  opacity: 0;
+  translate: 0 var(--reveal-lift);
+  transition: opacity 480ms ease-out, translate 560ms cubic-bezier(.2,.75,.25,1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.body-reveal-image.body-reveal { --reveal-lift: 22px; overflow: hidden; }
+.body-reveal.is-revealed, .body-reveal:focus-within {
+  opacity: 1;
+  translate: 0 0;
+}
+.body-reveal:focus-within { transition: none; }
+@supports (animation-timeline: view()) {
+  .landing-body-frame { overflow: clip; }
+  .body-reveal-image.body-reveal { overflow: clip; view-timeline-name: --body-photo; }
+  .body-reveal-image.body-reveal > img {
+    animation: body-photo-drift auto linear both;
+    animation-timeline: --body-photo;
+    animation-range: entry 0% cover 55%;
+  }
+}
+@keyframes body-photo-drift {
+  from { transform: translateY(1.2%) scale(1.035); }
+  to { transform: translateY(-1.2%) scale(1.035); }
+}
+@media (max-width: 767px) {
+  .body-reveal { --reveal-lift: 8px; }
+  .body-reveal-image.body-reveal { --reveal-lift: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-body-frame:not([data-reveal-preview]) .body-reveal {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+  .landing-body-frame:not([data-reveal-preview]) .body-reveal-image > img { animation: none; }
+}
