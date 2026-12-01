@@ -57,7 +57,7 @@ function schedulePriceImpact() {
     prices.scrollIntoView({ block: 'center', behavior: 'instant' });
     played = true;
     playPriceImpact();
-  }, 1600);
+  }, 1000);
 }
 
 window.addEventListener('pageshow', schedulePriceImpact);

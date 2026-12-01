@@ -244,8 +244,8 @@ updatePage();
 if (embedded) parent.postMessage({ type: 'laalaaseng-ready' }, location.origin);
 
 const atHomepage = !location.hash || location.hash === '#home';
-if (!embedded && atHomepage && window.scrollY < 20 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  void startIntro();
+if (!embedded && atHomepage && window.scrollY < 20) {
+  void startIntro(true);
 } else {
   reveal();
 }

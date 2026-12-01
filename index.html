@@ -10,12 +10,12 @@
   <link rel="stylesheet" href="./style.css">
   <link rel="preload" href="./assets/hero-rethink-sans.ttf" as="font" type="font/ttf" crossorigin>
   <script>
-    if (!new URLSearchParams(location.search).has('editor') && (!location.hash || location.hash === '#home') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!new URLSearchParams(location.search).has('editor') && (!location.hash || location.hash === '#home')) {
       document.documentElement.classList.add('preview-loading');
       setTimeout(() => document.documentElement.classList.remove('preview-loading'), 6000);
     }
   </script>
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./app.js?v=intro-2"></script>
 </head>
 <body id="top">
   <main>
