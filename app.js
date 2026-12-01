@@ -1,6 +1,6 @@
 import { mountSections } from './body-data.js';
-import { playIntro } from './intro.js?v=text-settle';
-import { introData } from './intro-data.js';
+import { playIntro } from './intro.js?v=scene-settle';
+import { introData } from './intro-data.js?v=scene-settle';
 import { defaultValues, fields } from './fields.js';
 import { createMedia, openingImage } from './media.js';
 
@@ -181,7 +181,7 @@ function openingFor(device) {
     if (opacity !== undefined && !offer.hidden) frameLayers['signup-offer'] = { opacity };
     return { ...frame, layers: frameLayers };
   });
-  return { ...series, layers, frames, textSettleFrom: 2961 };
+  return { ...series, layers, frames, settleFrom: 2961 };
 }
 
 async function startIntro(requested = false) {
