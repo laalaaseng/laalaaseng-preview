@@ -199,7 +199,11 @@ export function playIntro(stage, animation, { hero, skipButton, signal, requeste
       width: viewport.width / viewport.scale,
       verticalRatio: viewport.height / (viewport.scale * animation.height),
     };
-    for (const [id, layer] of layers) paintLayer(layer, from.layers[id], to.layers[id], fraction, coverBox);
+    for (const [id, layer] of layers) {
+      const settlingText = from.time === animation.textSettleFrom && (id === 'headline' || id === 'description');
+      const progress = settlingText ? 1 - (1 - fraction) ** 3 : fraction;
+      paintLayer(layer, from.layers[id], to.layers[id], progress, coverBox);
+    }
     canvas.style.transform = `translate(${px(viewport.x)}, ${px(y)}) scale(${viewport.scale})`;
     backdrop.style.opacity = hasCover ? 0 : 1 - ease(clamp((progress - 0.66) / 0.26));
     stage.style.opacity = 1 - ease(clamp((time - lastTime + 120) / 120));

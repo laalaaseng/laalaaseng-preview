@@ -1,5 +1,5 @@
 import { mountSections } from './body-data.js';
-import { playIntro } from './intro.js';
+import { playIntro } from './intro.js?v=text-settle';
 import { introData } from './intro-data.js';
 import { defaultValues, fields } from './fields.js';
 import { createMedia, openingImage } from './media.js';
@@ -154,24 +154,34 @@ function openingFor(device) {
     if (layer.id === 'photo' && photo && photo !== layer.src) return { ...layer, src: photo, fit: 'cover' };
     if (layer.id === 'nav') return { ...layer, src: values['hero-logo-' + device].src, fit: 'contain' };
     if (layer.id === 'signup1') return { ...layer, src: values['hero-kickstarter'].src, fit: 'contain' };
+    if (desktop && layer.id === 'description') {
+      return { ...layer, text: copy.description, style: { ...layer.style, whiteSpace: 'normal' } };
+    }
     if (!isEdited[layer.id]) return layer;
     const text = !desktop && layer.id === 'headline' ? copy.headline.replaceAll('\n', '\n\n') : copy[layer.id];
     return { ...layer, text };
   });
-  const offer = hero.querySelector('.signup-offer');
-  if (!desktop || offer.hidden) return { ...series, layers };
+  if (!desktop) return { ...series, layers };
 
-  layers.push({
+  const offer = hero.querySelector('.signup-offer');
+  if (!offer.hidden) layers.push({
     id: 'signup-offer', type: 'text', content: offer,
     initial: { x: 106, y: 623, width: 297, height: 36, opacity: 0, fill: '#000', fontSize: 15, lineHeight: 18, letterSpacing: -0.15, fontWeight: 700 },
     style: { whiteSpace: 'pre-line' },
   });
   const frames = series.frames.map(frame => {
-    const opacity = frame.layers?.signup2?.opacity;
-    if (opacity === undefined) return frame;
-    return { ...frame, layers: { ...frame.layers, 'signup-offer': { opacity } } };
+    const frameLayers = { ...frame.layers };
+    const description = frameLayers.description;
+    if (description?.fontSize) {
+      const scale = description.fontSize / 18;
+      // Keep the landing paragraph's wrapping and tracking as the type scales.
+      frameLayers.description = { ...description, width: 334 * scale, letterSpacing: -.18 * scale };
+    }
+    const opacity = frameLayers.signup2?.opacity;
+    if (opacity !== undefined && !offer.hidden) frameLayers['signup-offer'] = { opacity };
+    return { ...frame, layers: frameLayers };
   });
-  return { ...series, layers, frames };
+  return { ...series, layers, frames, textSettleFrom: 2961 };
 }
 
 async function startIntro(requested = false) {
