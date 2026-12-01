@@ -22,6 +22,7 @@ body { margin: 0; }
 button, input { font: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+input[type="email"]:focus { outline: 2px solid rgba(255, 255, 255, 0.5); outline-offset: 3px; }
 
 .hero {
   --u: calc(100cqw / 1280);
@@ -111,7 +112,7 @@ button { cursor: pointer; }
 .signup-caption img { display: block; width: calc(105 * var(--u)); height: calc(10 * var(--u)); object-fit: contain; }
 
 .editing-preview [data-editable-id] { cursor: pointer; }
-.editing-preview [data-editable-id]:hover { outline: 2px solid #fe5000; outline-offset: 2px; }
+.editing-preview [data-editable-id]:hover:not(input[type="email"]:focus) { outline: 2px solid #fe5000; outline-offset: 2px; }
 
 .signup form {
   display: grid;
