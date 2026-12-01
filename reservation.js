@@ -77,12 +77,13 @@ if (fullPreview) {
     prices.scrollIntoView({ block: 'center', behavior: 'instant' });
     automaticPlayback = setTimeout(() => {
       if (document.hidden) return;
+      prices.scrollIntoView({ block: 'center', behavior: 'instant' });
       played = true;
       playPriceImpact();
     }, 1600);
   }
 
-  // pageshow follows scroll restoration on a reload or history navigation.
+  // Restart the preview on a fresh document load.
   window.addEventListener('pageshow', schedulePreview);
   document.addEventListener('visibilitychange', schedulePreview);
 } else {
